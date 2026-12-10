@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المكتب الرئيسي للمالك | إدارة المكتبة التفاعلية للمنهج اليمني</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Cairo', 'Tahoma', 'Arial', 'sans-serif'] } } }
+    };
+  </script>
+  <style>
+    body { font-family: 'Cairo', Tahoma, Arial, sans-serif; }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-md shrink-0">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold text-slate-900 dark:text-white">المكتب الرئيسي للمالك</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">إدارة اشتراكات المكتبة التفاعلية للمنهج اليمني (شهري 300 • سنوي 1000)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnExportCsv" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>تصدير CSV</span>
+        </button>
+        <button id="btnTheme" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <i data-lucide="moon" id="themeIcon" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- KPI Stats -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs text-slate-500">إجمالي الحسابات</div>
+        <div id="kpiTotal" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0</div>
+      </div>
+      <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs text-emerald-700 dark:text-emerald-300">المشتركون النشطون</div>
+        <div id="kpiActive" class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-1">0</div>
+      </div>
+      <div class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs text-amber-700 dark:text-amber-300">طلبات بانتظار الرمز</div>
+        <div id="kpiPending" class="text-2xl font-extrabold text-amber-700 dark:text-amber-300 mt-1">0</div>
+      </div>
+      <div class="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs text-blue-700 dark:text-blue-300">إجمالي الإيرادات</div>
+        <div id="kpiRevenue" class="text-2xl font-extrabold text-blue-700 dark:text-blue-300 mt-1">0</div>
+      </div>
+    </section>
+
+    <!-- Incoming Messages / Subscription Requests -->
+    <section class="bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 rounded-2xl p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+          <i data-lucide="bell-ring" class="w-5 h-5 text-amber-500"></i>
+          <span>الرسائل الواردة (طلبات الاشتراك من الطلاب)</span>
+        </h2>
+        <button id="btnSimulateIncoming" type="button" class="px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-bold hover:bg-amber-200 transition">
+          + محاكاة طلب وارد جديد
+        </button>
+      </div>
+      <div id="incomingList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- Add Student & Pricing -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <form id="addForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">تسجيل طالب وإصدار رمز تفعيل</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="inName" type="text" required placeholder="اسم الطالب" class="px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          <input id="inEmail" type="email" required placeholder="بريد جوجل (gmail)" class="px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          <select id="inPlan" class="px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            <option value="monthly">شهري (300)</option>
+            <option value="annual">سنوي (1000)</option>
+            <option value="free">مجاني</option>
+          </select>
+        </div>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">إضافة وتوليد الرمز</button>
+      </form>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">أسعار الباقات المعتمدة</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-500 mb-1">الاشتراك الشهري</label>
+            <input id="priceMonthly" type="number" min="0" value="300" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500 mb-1">الاشتراك السنوي</label>
+            <input id="priceAnnual" type="number" min="0" value="1000" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          </div>
+        </div>
+        <button id="btnSavePrices" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">حفظ الأسعار</button>
+        <div class="mr-auto text-xs bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-3 py-2 rounded-xl text-emerald-800 dark:text-emerald-200 font-bold">
+          محافظ الاستلام (جيب • جوالي • ون كاش) + واتساب: <span dir="ltr">735756228</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Students Directory -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">سجل حسابات الطلاب والاشتراكات</h3>
+        <div class="flex flex-wrap gap-2">
+          <input id="searchBox" type="text" placeholder="بحث بالاسم أو البريد..." class="px-3 py-1.5 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          <select id="filterPlan" class="px-3 py-1.5 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            <option value="all">جميع الباقات</option>
+            <option value="annual">سنوي</option>
+            <option value="monthly">شهري</option>
+            <option value="free">مجاني</option>
+          </select>
+        </div>
+      </div>
+      <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+        <table class="w-full text-right text-xs">
+          <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+            <tr>
+              <th class="p-3">الطالب</th>
+              <th class="p-3">حساب جوجل</th>
+              <th class="p-3">الباقة</th>
+              <th class="p-3">رمز التفعيل</th>
+              <th class="p-3">الحالة</th>
+              <th class="p-3">إدارة</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTable" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDn6JraOZsRCiTq5FkSuTKjS-55ZNinl88",
+      authDomain: "yemen-library-students.firebaseapp.com",
+      projectId: "yemen-library-students",
+      storageBucket: "yemen-library-students.firebasestorage.app",
+      messagingSenderId: "17865564533",
+      appId: "1:17865564533:web:109122e6479d925ac4733c",
+      measurementId: "G-FNNE1QS2HJ"
+    };
+    let fbAuth = null, fbDb = null;
+    try {
+      if (window.firebase) {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+      }
+    } catch (e) {}
+
+    let store = {
+      monthlyPrice: 300,
+      annualPrice: 1000,
+      darkMode: false,
+      pendingRequests: [
+        { name: 'علي محمد الشامي', email: 'ali.shami@gmail.com', plan: 'annual', code: 'YM-4821', approved: false },
+        { name: 'فاطمة عبد الله الحميري', email: 'fatima.yemen@gmail.com', plan: 'monthly', code: 'YM-7392', approved: false }
+      ],
+      students: [
+        { name: 'أحمد محمد الحميري', email: 'ahmed.yemen@gmail.com', plan: 'annual', code: 'YM-1042', active: true },
+        { name: 'سارة علي السقاف', email: 'sara.sanaa@gmail.com', plan: 'monthly', code: 'YM-3319', active: true },
+        { name: 'خالد ناصر الشامي', email: 'khaled.aden@gmail.com', plan: 'free', code: '-', active: true }
+      ]
+    };
+
+    try {
+      const saved = localStorage.getItem('yemen_lib_account_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.students) store.students = parsed.students;
+        if (parsed.pendingRequests) store.pendingRequests = parsed.pendingRequests;
+        if (parsed.monthlyPrice !== undefined) store.monthlyPrice = parsed.monthlyPrice;
+        if (parsed.annualPrice !== undefined) store.annualPrice = parsed.annualPrice;
+      }
+    } catch (e) {}
+
+    function saveStore() {
+      try {
+        const existing = JSON.parse(localStorage.getItem('yemen_lib_account_v1') || '{}');
+        localStorage.setItem('yemen_lib_account_v1', JSON.stringify({ ...existing, ...store }));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2500);
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      showToast(`تم نسخ الرمز: ${txt}`);
+    }
+
+    function render() {
+      document.getElementById('priceMonthly').value = store.monthlyPrice;
+      document.getElementById('priceAnnual').value = store.annualPrice;
+
+      const activeSubs = store.students.filter(s => s.active && s.plan !== 'free');
+      const rev = activeSubs.reduce((acc, s) => acc + (s.plan === 'annual' ? store.annualPrice : store.monthlyPrice), 0);
+      const pending = store.pendingRequests.filter(r => !r.approved);
+
+      document.getElementById('kpiTotal').textContent = store.students.length;
+      document.getElementById('kpiActive').textContent = activeSubs.length;
+      document.getElementById('kpiPending').textContent = pending.length;
+      document.getElementById('kpiRevenue').textContent = rev;
+
+      // Incoming list
+      const incEl = document.getElementById('incomingList');
+      if (store.pendingRequests.length === 0) {
+        incEl.innerHTML = '<div class="text-xs text-slate-500">لا توجد رسائل اشتراك واردة حالياً.</div>';
+      } else {
+        incEl.innerHTML = store.pendingRequests.map((r, idx) => `
+          <div class="p-3 rounded-xl border ${r.approved ? 'border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20' : 'border-amber-200 bg-amber-50/60 dark:bg-amber-950/20'} flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <span class="font-extrabold text-slate-900 dark:text-white">${r.name}</span>
+              <span class="text-slate-500 mx-1" dir="ltr">(${r.email})</span>
+              <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-bold">${r.plan === 'annual' ? 'سنوي ' + store.annualPrice : 'شهري ' + store.monthlyPrice}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-extrabold text-emerald-600" dir="ltr">${r.code}</span>
+              <button type="button" data-copy="${r.code}" class="copy-code-btn px-2.5 py-1 rounded-lg bg-slate-700 text-white font-bold">نسخ الرمز</button>
+              <a href="https://wa.me/?text=${encodeURIComponent(`مرحباً ${r.name}، تم اعتماد اشتراكك (${r.plan === 'annual' ? 'السنوي' : 'الشهري'}) في المكتبة التفاعلية للمنهج اليمني.\nرمز التفعيل الخاص بك هو: ${r.code}`)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-green-600 hover:bg-green-700 text-white font-bold inline-flex items-center gap-1">واتساب</a>
+              ${r.approved ? '<span class="text-emerald-600 font-extrabold">تم الاعتماد</span>' : `<button type="button" data-app="${idx}" class="app-req-btn px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">اعتماد وتفعيل</button>`}
+            </div>
+          </div>
+        `).join('');
+        incEl.querySelectorAll('.copy-code-btn').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy)));
+        incEl.querySelectorAll('.app-req-btn').forEach(b => b.addEventListener('click', () => {
+          const r = store.pendingRequests[parseInt(b.dataset.app, 10)];
+          if (!r) return;
+          r.approved = true;
+          const st = store.students.find(s => s.email.toLowerCase() === r.email.toLowerCase());
+          if (st) { st.plan = r.plan; st.active = true; st.code = r.code; }
+          else { store.students.unshift({ name: r.name, email: r.email, plan: r.plan, code: r.code, active: true }); }
+          const existingStudent = store.students.find(s => s.email.toLowerCase() === r.email.toLowerCase());
+          const nextMonths = r.plan === 'annual' ? 12 : ((existingStudent && existingStudent.monthsPaid ? existingStudent.monthsPaid : 0) + 1);
+          if (existingStudent) existingStudent.monthsPaid = nextMonths;
+          if (fbDb) {
+            try {
+              fbDb.collection('subscription_requests').doc(r.code).set({ approved: true }, { merge: true });
+              fbDb.collection('students').doc(r.email.toLowerCase()).set({
+                name: r.name, email: r.email.toLowerCase(), plan: r.plan, monthsPaid: nextMonths, code: r.code, active: true
+              }, { merge: true });
+            } catch (e) {}
+          }
+          saveStore();
+          render();
+          copyText(r.code);
+        }));
+      }
+
+      // Students table
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      const pf = document.getElementById('filterPlan').value;
+      const filtered = store.students.filter(s => {
+        if (pf !== 'all' && s.plan !== pf) return false;
+        if (q && !s.name.toLowerCase().includes(q) && !s.email.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('studentsTable');
+      tbody.innerHTML = filtered.map(s => {
+        const realIdx = store.students.indexOf(s);
+        const pLabel = s.plan === 'annual' ? `سنوي (${store.annualPrice})` : s.plan === 'monthly' ? `شهري (${store.monthlyPrice})` : 'مجاني';
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="p-3 font-bold">${s.name}</td>
+            <td class="p-3 text-slate-500" dir="ltr">${s.email}</td>
+            <td class="p-3 font-bold">${pLabel}</td>
+            <td class="p-3 font-mono font-bold text-emerald-600" dir="ltr">${s.code || '-'}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${s.active ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${s.active ? 'نشط' : 'موقوف'}</span></td>
+            <td class="p-3 flex flex-wrap gap-1">
+              <button type="button" data-i="${realIdx}" data-a="monthly" class="tbl-act px-2 py-1 rounded bg-emerald-600 text-white font-bold">شهري</button>
+              <button type="button" data-i="${realIdx}" data-a="annual" class="tbl-act px-2 py-1 rounded bg-amber-500 text-white font-bold">سنوي</button>
+              <button type="button" data-i="${realIdx}" data-a="toggle" class="tbl-act px-2 py-1 rounded bg-slate-600 text-white font-bold">${s.active ? 'إيقاف' : 'تفعيل'}</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.tbl-act').forEach(b => b.addEventListener('click', () => {
+        const i = parseInt(b.dataset.i, 10);
+        const a = b.dataset.a;
+        if (a === 'monthly' || a === 'annual') {
+          store.students[i].plan = a;
+          store.students[i].active = true;
+          if (!store.students[i].code || store.students[i].code === '-') {
+            store.students[i].code = 'YM-' + Math.floor(1000 + Math.random() * 9000);
+          }
+        } else {
+          store.students[i].active = !store.students[i].active;
+        }
+        saveStore();
+        render();
+        showToast('تم تحديث الحساب');
+      }));
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+      if (fbDb) {
+        try {
+          fbDb.collection('subscription_requests').onSnapshot(snap => {
+            const list = [];
+            snap.forEach(doc => list.push(doc.data()));
+            if (list.length > 0) {
+              list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+              store.pendingRequests = list;
+              saveStore();
+              render();
+            }
+          });
+          fbDb.collection('students').onSnapshot(snap => {
+            const list = [];
+            snap.forEach(doc => list.push(doc.data()));
+            if (list.length > 0) {
+              store.students = list;
+              saveStore();
+              render();
+            }
+          });
+        } catch (e) {}
+      }
+
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        store.darkMode = !store.darkMode;
+        document.documentElement.classList.toggle('dark', store.darkMode);
+        document.getElementById('themeIcon').setAttribute('data-lucide', store.darkMode ? 'sun' : 'moon');
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('addForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('inName').value.trim();
+        const email = document.getElementById('inEmail').value.trim();
+        const plan = document.getElementById('inPlan').value;
+        const code = plan === 'free' ? '-' : 'YM-' + Math.floor(1000 + Math.random() * 9000);
+        store.students.unshift({ name, email, plan, code, active: true });
+        saveStore();
+        render();
+        e.target.reset();
+        if (code !== '-') copyText(code);
+        else showToast('تمت إضافة الطالب');
+      });
+
+      document.getElementById('btnSavePrices').addEventListener('click', () => {
+        store.monthlyPrice = Math.max(0, parseInt(document.getElementById('priceMonthly').value, 10) || 300);
+        store.annualPrice = Math.max(0, parseInt(document.getElementById('priceAnnual').value, 10) || 1000);
+        if (fbDb) {
+          try {
+            fbDb.collection('settings').doc('pricing').set({
+              monthlyPrice: store.monthlyPrice,
+              annualPrice: store.annualPrice
+            }, { merge: true });
+          } catch (e) {}
+        }
+        saveStore();
+        render();
+        showToast('تم حفظ أسعار الاشتراكات');
+      });
+
+      document.getElementById('btnSimulateIncoming').addEventListener('click', () => {
+        const num = Math.floor(1000 + Math.random() * 9000);
+        store.pendingRequests.unshift({
+          name: 'طالب جديد #' + (store.pendingRequests.length + 1),
+          email: `student${num}@gmail.com`,
+          plan: Math.random() > 0.5 ? 'annual' : 'monthly',
+          code: 'YM-' + num,
+          approved: false
+        });
+        saveStore();
+        render();
+        showToast('وصل طلب اشتراك جديد!');
+      });
+
+      document.getElementById('searchBox').addEventListener('input', render);
+      document.getElementById('filterPlan').addEventListener('change', render);
+
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const rows = [['الاسم', 'البريد', 'الباقة', 'الرمز', 'الحالة']];
+        store.students.forEach(s => rows.push([s.name, s.email, s.plan, s.code || '-', s.active ? 'نشط' : 'موقوف']));
+        const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'yemeni_library_subscribers.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('تم تصدير سجل المشتركين');
+      });
+    });
+  </script>
+</body>
+</html>
