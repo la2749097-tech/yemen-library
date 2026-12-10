@@ -24,8 +24,45 @@
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
 
+  <!-- Owner Double-Lock Gate -->
+  <div id="ownerLockOverlay" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5 text-center">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-lg">
+        <i data-lucide="lock" class="w-8 h-8"></i>
+      </div>
+      <div>
+        <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">المكتب الرئيسي للمالك</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">الدخول محمي بحساب جوجل المعتمد + الرقم السري معاً</p>
+      </div>
+
+      <!-- Step 1: Google Sign-In -->
+      <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5 text-right">
+        <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">الخطوة 1: تأكيد حساب جوجل للمالك</div>
+        <div id="ownerGoogleStatus" class="text-xs text-slate-500 dark:text-slate-400">لم يتم تسجيل الدخول بعد.</div>
+        <button id="btnOwnerGoogle" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-white text-xs font-extrabold flex items-center justify-center gap-2 transition shadow-sm">
+          <span>الدخول بحساب جوجل المعتمد</span>
+        </button>
+      </div>
+
+      <!-- Step 2: Secret Password -->
+      <form id="ownerPinForm" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3 text-right">
+        <label for="ownerPinInput" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200">الخطوة 2: الرقم السري للمالك</label>
+        <div class="relative">
+          <input id="ownerPinInput" type="password" required autocomplete="off" placeholder="أدخل الرقم السري..." class="w-full px-3.5 py-2.5 rounded-xl text-sm border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white" dir="ltr" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-amber-500 to-orange-600 hover:opacity-95 text-white text-sm font-extrabold shadow-md transition">
+          فتح المكتب الرئيسي
+        </button>
+      </form>
+
+      <div id="ownerLockErr" class="hidden text-xs font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl p-2.5"></div>
+      <div class="text-[11px] text-slate-400">إعداد: علي ناصر الشامي</div>
+    </div>
+  </div>
+
+
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm">
+  <header id="ownerHeader" class="hidden sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-md shrink-0">
@@ -42,6 +79,10 @@
           <i data-lucide="download" class="w-4 h-4"></i>
           <span>تصدير CSV</span>
         </button>
+        <button id="btnOwnerLock" type="button" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span>قفل</span>
+        </button>
         <button id="btnTheme" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
           <i data-lucide="moon" id="themeIcon" class="w-5 h-5"></i>
         </button>
@@ -49,7 +90,7 @@
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+  <main id="ownerMain" class="hidden max-w-6xl mx-auto px-4 py-6 space-y-6">
     <!-- KPI Stats -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
@@ -172,27 +213,26 @@
       }
     } catch (e) {}
 
+    const OWNER_ALLOWED_EMAIL = 'la2749097@gmail.com';
+    const OWNER_SECRET_PIN = 'A@000555305';
+    let ownerGoogleVerified = false;
+    let ownerUnlocked = false;
+    let firestoreStarted = false;
+
     let store = {
       monthlyPrice: 300,
       annualPrice: 1000,
       darkMode: false,
-      pendingRequests: [
-        { name: 'علي محمد الشامي', email: 'ali.shami@gmail.com', plan: 'annual', code: 'YM-4821', approved: false },
-        { name: 'فاطمة عبد الله الحميري', email: 'fatima.yemen@gmail.com', plan: 'monthly', code: 'YM-7392', approved: false }
-      ],
-      students: [
-        { name: 'أحمد محمد الحميري', email: 'ahmed.yemen@gmail.com', plan: 'annual', code: 'YM-1042', active: true },
-        { name: 'سارة علي السقاف', email: 'sara.sanaa@gmail.com', plan: 'monthly', code: 'YM-3319', active: true },
-        { name: 'خالد ناصر الشامي', email: 'khaled.aden@gmail.com', plan: 'free', code: '-', active: true }
-      ]
+      pendingRequests: [],
+      students: []
     };
 
     try {
-      const saved = localStorage.getItem('yemen_lib_account_v1');
+      const saved = localStorage.getItem('yemen_lib_owner_v2');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.students) store.students = parsed.students;
-        if (parsed.pendingRequests) store.pendingRequests = parsed.pendingRequests;
+        if (Array.isArray(parsed.students)) store.students = parsed.students;
+        if (Array.isArray(parsed.pendingRequests)) store.pendingRequests = parsed.pendingRequests;
         if (parsed.monthlyPrice !== undefined) store.monthlyPrice = parsed.monthlyPrice;
         if (parsed.annualPrice !== undefined) store.annualPrice = parsed.annualPrice;
       }
@@ -200,8 +240,7 @@
 
     function saveStore() {
       try {
-        const existing = JSON.parse(localStorage.getItem('yemen_lib_account_v1') || '{}');
-        localStorage.setItem('yemen_lib_account_v1', JSON.stringify({ ...existing, ...store }));
+        localStorage.setItem('yemen_lib_owner_v2', JSON.stringify(store));
       } catch (e) {}
     }
 
@@ -325,6 +364,11 @@
         } else {
           store.students[i].active = !store.students[i].active;
         }
+        if (fbDb && store.students[i] && store.students[i].email) {
+          try {
+            fbDb.collection('students').doc(store.students[i].email.toLowerCase()).set(store.students[i], { merge: true });
+          } catch (e) {}
+        }
         saveStore();
         render();
         showToast('تم تحديث الحساب');
@@ -333,31 +377,124 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      render();
-      if (fbDb) {
-        try {
-          fbDb.collection('subscription_requests').onSnapshot(snap => {
-            const list = [];
-            snap.forEach(doc => list.push(doc.data()));
-            if (list.length > 0) {
-              list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-              store.pendingRequests = list;
-              saveStore();
-              render();
-            }
-          });
-          fbDb.collection('students').onSnapshot(snap => {
-            const list = [];
-            snap.forEach(doc => list.push(doc.data()));
-            if (list.length > 0) {
-              store.students = list;
-              saveStore();
-              render();
-            }
-          });
-        } catch (e) {}
+    function startOwnerSync() {
+      if (firestoreStarted || !fbDb) return;
+      firestoreStarted = true;
+      try {
+        fbDb.collection('subscription_requests').onSnapshot(snap => {
+          const list = [];
+          snap.forEach(doc => list.push(doc.data()));
+          list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          store.pendingRequests = list;
+          saveStore();
+          render();
+        });
+        fbDb.collection('students').onSnapshot(snap => {
+          const list = [];
+          snap.forEach(doc => list.push(doc.data()));
+          store.students = list;
+          saveStore();
+          render();
+        });
+      } catch (e) {}
+    }
+
+    function setLockError(msg) {
+      const err = document.getElementById('ownerLockErr');
+      if (!msg) { err.classList.add('hidden'); err.textContent = ''; return; }
+      err.textContent = msg;
+      err.classList.remove('hidden');
+    }
+
+    function updateGoogleLockUI(user) {
+      const st = document.getElementById('ownerGoogleStatus');
+      const btn = document.getElementById('btnOwnerGoogle');
+      if (user && user.email && user.email.toLowerCase() === OWNER_ALLOWED_EMAIL) {
+        ownerGoogleVerified = true;
+        st.innerHTML = `<span class="text-emerald-600 font-extrabold">✓ تم التحقق من حساب المالك: <span dir="ltr">${user.email}</span></span>`;
+        btn.classList.add('border-emerald-500', 'bg-emerald-50');
+        setLockError('');
+      } else {
+        ownerGoogleVerified = false;
+        st.textContent = 'لم يتم التحقق من حساب المالك بعد.';
+        btn.classList.remove('border-emerald-500', 'bg-emerald-50');
       }
+    }
+
+    function unlockOwnerConsole() {
+      ownerUnlocked = true;
+      document.getElementById('ownerLockOverlay').classList.add('hidden');
+      document.getElementById('ownerHeader').classList.remove('hidden');
+      document.getElementById('ownerMain').classList.remove('hidden');
+      render();
+      startOwnerSync();
+    }
+
+    function lockOwnerConsole() {
+      ownerUnlocked = false;
+      document.getElementById('ownerPinInput').value = '';
+      document.getElementById('ownerLockOverlay').classList.remove('hidden');
+      document.getElementById('ownerHeader').classList.add('hidden');
+      document.getElementById('ownerMain').classList.add('hidden');
+      if (fbAuth) { try { fbAuth.signOut(); } catch (e) {} }
+      updateGoogleLockUI(null);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      if (fbAuth) {
+        fbAuth.onAuthStateChanged(user => {
+          if (user && user.email && user.email.toLowerCase() !== OWNER_ALLOWED_EMAIL) {
+            fbAuth.signOut().catch(() => {});
+            updateGoogleLockUI(null);
+            setLockError('هذا الحساب غير مصرح له! يجب الدخول بحساب المالك المعتمد فقط.');
+            return;
+          }
+          updateGoogleLockUI(user);
+        });
+      }
+
+      document.getElementById('btnOwnerGoogle').addEventListener('click', async () => {
+        setLockError('');
+        if (!fbAuth) { setLockError('تعذر الاتصال بخدمة المصادقة.'); return; }
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        try {
+          const res = await fbAuth.signInWithPopup(provider);
+          const u = res.user;
+          if (!u || !u.email || u.email.toLowerCase() !== OWNER_ALLOWED_EMAIL) {
+            await fbAuth.signOut();
+            updateGoogleLockUI(null);
+            setLockError('عذراً، هذا الحساب غير مصرح له بالدخول للمكتب الرئيسي.');
+            return;
+          }
+          updateGoogleLockUI(u);
+        } catch (err) {
+          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+            fbAuth.signInWithRedirect(provider).catch(() => {});
+          } else {
+            setLockError('تعذر تسجيل الدخول بجوجل، حاول مرة أخرى.');
+          }
+        }
+      });
+
+      document.getElementById('ownerPinForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        setLockError('');
+        if (!ownerGoogleVerified) {
+          setLockError('أكمل الخطوة 1 أولاً: سجّل الدخول بحساب جوجل المعتمد للمالك.');
+          return;
+        }
+        const pin = document.getElementById('ownerPinInput').value;
+        if (pin !== OWNER_SECRET_PIN) {
+          setLockError('الرقم السري غير صحيح!');
+          return;
+        }
+        unlockOwnerConsole();
+      });
+
+      document.getElementById('btnOwnerLock').addEventListener('click', lockOwnerConsole);
 
       document.getElementById('btnTheme').addEventListener('click', () => {
         store.darkMode = !store.darkMode;
