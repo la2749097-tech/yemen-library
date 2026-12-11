@@ -118,9 +118,7 @@
           <i data-lucide="bell-ring" class="w-5 h-5 text-amber-500"></i>
           <span>الرسائل الواردة (طلبات الاشتراك من الطلاب)</span>
         </h2>
-        <button id="btnSimulateIncoming" type="button" class="px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-bold hover:bg-amber-200 transition">
-          + محاكاة طلب وارد جديد
-        </button>
+
       </div>
       <div id="incomingList" class="space-y-2.5"></div>
     </section>
@@ -231,8 +229,9 @@
       const saved = localStorage.getItem('yemen_lib_owner_v2');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed.students)) store.students = parsed.students;
-        if (Array.isArray(parsed.pendingRequests)) store.pendingRequests = parsed.pendingRequests;
+        const isDemoStudent = (item) => item && /^student\d+@gmail\.com$/i.test(item.email || '') && /^طالب جديد #/.test(item.name || '');
+        if (Array.isArray(parsed.students)) store.students = parsed.students.filter(s => !isDemoStudent(s));
+        if (Array.isArray(parsed.pendingRequests)) store.pendingRequests = parsed.pendingRequests.filter(r => !isDemoStudent(r));
         if (parsed.monthlyPrice !== undefined) store.monthlyPrice = parsed.monthlyPrice;
         if (parsed.annualPrice !== undefined) store.annualPrice = parsed.annualPrice;
       }
@@ -295,10 +294,23 @@
               <button type="button" data-copy="${r.code}" class="copy-code-btn px-2.5 py-1 rounded-lg bg-slate-700 text-white font-bold">نسخ الرمز</button>
               <a href="https://wa.me/?text=${encodeURIComponent(`مرحباً ${r.name}، تم اعتماد اشتراكك (${r.plan === 'annual' ? 'السنوي' : 'الشهري'}) في المكتبة التفاعلية للمنهج اليمني.\nرمز التفعيل الخاص بك هو: ${r.code}`)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-green-600 hover:bg-green-700 text-white font-bold inline-flex items-center gap-1">واتساب</a>
               ${r.approved ? '<span class="text-emerald-600 font-extrabold">تم الاعتماد</span>' : `<button type="button" data-app="${idx}" class="app-req-btn px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">اعتماد وتفعيل</button>`}
+              <button type="button" data-del="${idx}" class="del-req-btn px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold">حذف</button>
             </div>
           </div>
         `).join('');
         incEl.querySelectorAll('.copy-code-btn').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy)));
+        incEl.querySelectorAll('.del-req-btn').forEach(b => b.addEventListener('click', () => {
+          const i = parseInt(b.dataset.del, 10);
+          const r = store.pendingRequests[i];
+          if (!r) return;
+          store.pendingRequests.splice(i, 1);
+          if (fbDb && r.code) {
+            try { fbDb.collection('subscription_requests').doc(r.code).delete(); } catch (e) {}
+          }
+          saveStore();
+          render();
+          showToast('تم حذف الطلب');
+        }));
         incEl.querySelectorAll('.app-req-btn').forEach(b => b.addEventListener('click', () => {
           const r = store.pendingRequests[parseInt(b.dataset.app, 10)];
           if (!r) return;
@@ -533,19 +545,7 @@
         showToast('تم حفظ أسعار الاشتراكات');
       });
 
-      document.getElementById('btnSimulateIncoming').addEventListener('click', () => {
-        const num = Math.floor(1000 + Math.random() * 9000);
-        store.pendingRequests.unshift({
-          name: 'طالب جديد #' + (store.pendingRequests.length + 1),
-          email: `student${num}@gmail.com`,
-          plan: Math.random() > 0.5 ? 'annual' : 'monthly',
-          code: 'YM-' + num,
-          approved: false
-        });
-        saveStore();
-        render();
-        showToast('وصل طلب اشتراك جديد!');
-      });
+
 
       document.getElementById('searchBox').addEventListener('input', render);
       document.getElementById('filterPlan').addEventListener('change', render);
