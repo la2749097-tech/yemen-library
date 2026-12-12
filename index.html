@@ -8816,8 +8816,22 @@
               let studentObj = { name: u.displayName || u.email.split('@')[0], email: u.email, plan: 'free', active: false };
               if (fbDb) {
                 try {
-                  const snap = await fbDb.collection('students').doc(u.email.toLowerCase()).get();
-                  if (snap.exists) studentObj = { ...studentObj, ...snap.data() };
+                  const stRef = fbDb.collection('students').doc(u.email.toLowerCase());
+                  const snap = await stRef.get();
+                  if (snap.exists) {
+                    studentObj = { ...studentObj, ...snap.data() };
+                  } else {
+                    const newStudentRecord = {
+                      name: studentObj.name,
+                      email: u.email.toLowerCase(),
+                      plan: 'free',
+                      active: false,
+                      code: '-',
+                      createdAt: new Date().toISOString()
+                    };
+                    await stRef.set(newStudentRecord, { merge: true });
+                    studentObj = { ...studentObj, ...newStudentRecord };
+                  }
                 } catch (e) {}
               }
               accountState.currentStudent = studentObj;
@@ -8904,13 +8918,23 @@
         let fbApproved = false;
         let reqData = null;
         try {
+          const currentEmail = (accountState.currentStudent && accountState.currentStudent.email || '').toLowerCase();
           const reqDoc = await fbDb.collection('subscription_requests').doc(entered).get();
           if (reqDoc.exists) {
             reqData = reqDoc.data();
-            const currentEmail = (accountState.currentStudent && accountState.currentStudent.email || '').toLowerCase();
             const emailMatches = !reqData.email || reqData.email.toLowerCase() === currentEmail;
             if (reqData.approved === true && emailMatches) {
               fbApproved = true;
+            }
+          }
+          if (!fbApproved && currentEmail) {
+            const stDoc = await fbDb.collection('students').doc(currentEmail).get();
+            if (stDoc.exists) {
+              const stData = stDoc.data();
+              if (stData.active === true && (!stData.code || stData.code.toUpperCase() === entered)) {
+                fbApproved = true;
+                reqData = stData;
+              }
             }
           }
         } catch (err) {

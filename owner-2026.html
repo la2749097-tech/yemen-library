@@ -377,8 +377,19 @@
           store.students[i].active = !store.students[i].active;
         }
         if (fbDb && store.students[i] && store.students[i].email) {
+          const stObj = store.students[i];
           try {
-            fbDb.collection('students').doc(store.students[i].email.toLowerCase()).set(store.students[i], { merge: true });
+            fbDb.collection('students').doc(stObj.email.toLowerCase()).set(stObj, { merge: true });
+            if (stObj.code && stObj.code !== '-') {
+              fbDb.collection('subscription_requests').doc(stObj.code).set({
+                name: stObj.name,
+                email: stObj.email.toLowerCase(),
+                plan: stObj.plan,
+                code: stObj.code,
+                approved: !!stObj.active,
+                createdAt: new Date().toISOString()
+              }, { merge: true });
+            }
           } catch (e) {}
         }
         saveStore();
@@ -521,7 +532,30 @@
         const email = document.getElementById('inEmail').value.trim();
         const plan = document.getElementById('inPlan').value;
         const code = plan === 'free' ? '-' : 'YM-' + Math.floor(1000 + Math.random() * 9000);
-        store.students.unshift({ name, email, plan, code, active: true });
+        const newSt = {
+          name,
+          email: email.toLowerCase(),
+          plan,
+          monthsPaid: plan === 'annual' ? 12 : (plan === 'monthly' ? 1 : 0),
+          code,
+          active: true
+        };
+        store.students.unshift(newSt);
+        if (fbDb && email) {
+          try {
+            fbDb.collection('students').doc(email.toLowerCase()).set(newSt, { merge: true });
+            if (code !== '-') {
+              fbDb.collection('subscription_requests').doc(code).set({
+                name,
+                email: email.toLowerCase(),
+                plan,
+                code,
+                approved: true,
+                createdAt: new Date().toISOString()
+              }, { merge: true });
+            }
+          } catch (e) {}
+        }
         saveStore();
         render();
         e.target.reset();
