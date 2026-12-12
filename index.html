@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#059669" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="app_icon_512.png" />
   <title>المكتبة التفاعلية للمنهج اليمني | التاسع - الثالث الثانوي</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -62,6 +65,10 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body class="study-atmosphere bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <div id="trialBanner" class="hidden sticky top-0 z-40 bg-amber-500 text-slate-950 px-3 py-2 text-xs font-extrabold flex flex-wrap items-center justify-between gap-2 shadow">
+    <span>✨ وضع التجربة المجانية: الدرس الأول ومجسمه 3D مفتوحان في كل كتاب</span>
+    <button id="btnTrialSubscribe" type="button" class="px-3 py-1 rounded-lg bg-slate-950 text-white text-[11px] font-bold hover:bg-slate-800 transition">اشترك الآن</button>
+  </div>
 
   <!-- Entry Gate: Step 1 Google Account Picker -> Step 2 Subscription -> Step 3 Activation Code -->
   <div id="entryGate" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
@@ -152,6 +159,9 @@
       <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
 <span class="text-slate-400 text-[11px]">نسخة الطلاب • إعداد: علي ناصر الشامي</span>
         <button id="gateBtnChangeGoogle" type="button" class="hidden text-slate-500 hover:text-slate-700">تبديل الحساب</button>
+      </div>
+      <button id="btnFreeTrialPreview" type="button" class="w-full py-2.5 px-3 rounded-xl border-2 border-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs hover:bg-emerald-100 transition">✨ تجربة أول درس ومجسم 3D مجاناً قبل الاشتراك</button>
+      <div class="hidden">
       </div>
     </div>
   </div>
@@ -8349,13 +8359,14 @@
       if (!unlocked) {
         document.getElementById('lesson3DSection').classList.add('hidden');
         document.getElementById('lessonFormulaBox').classList.add('hidden');
+        const isTrialUser = !accountState.currentStudent || !accountState.currentStudent.active;
         document.getElementById('lessonSummary').innerHTML = `
           <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 space-y-3">
             <div class="flex items-center gap-2 font-extrabold text-sm">
               <i data-lucide="lock" class="w-5 h-5 text-amber-600"></i>
-              <span>هذا الدرس ضمن النصف الثاني من الوحدات</span>
+              <span>${isTrialUser ? 'هذا الدرس متاح للمشتركين فقط' : 'هذا الدرس ضمن النصف الثاني من الوحدات'}</span>
             </div>
-            <p class="text-xs leading-relaxed">اشتراكك الشهري الحالي يفتح النصف الأول من الوحدات. أضف اشتراكاً شهرياً ثانياً ليكتمل لك النصف الثاني، أو قم بالترقية للاشتراك السنوي لفتح جميع الوحدات والدروس فوراً.</p>
+            <p class="text-xs leading-relaxed">${isTrialUser ? 'أنت الآن في وضع التجربة المجانية (الدرس الأول ومجسمه مفتوحان في كل كتاب). اشترك الآن لفتح جميع الدروس والـ 349 مجسماً تفاعلياً!' : 'اشتراكك الشهري الحالي يفتح النصف الأول من الوحدات. أضف اشتراكاً شهرياً ثانياً ليكتمل لك النصف الثاني، أو قم بالترقية للاشتراك السنوي لفتح جميع الوحدات والدروس فوراً.'}</p>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="document.getElementById('bookModal').classList.add('hidden'); openAuthModal();" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">إضافة اشتراك شهري / ترقية للسنوي</button>
             </div>
@@ -8566,9 +8577,12 @@
       try { localStorage.setItem('yemen_lib_account_v2', JSON.stringify(accountState)); } catch (e) {}
     }
 
+    let freeTrialMode = false;
     function isLessonUnlocked(book, uIdx, lIdx) {
       const st = accountState.currentStudent;
-      if (!st || !st.active) return false;
+      if (!st || !st.active) {
+        return freeTrialMode && uIdx === 0 && lIdx === 0;
+      }
       if (st.plan === 'annual') return true;
       const months = st.monthsPaid || 1;
       if (months >= 2) return true;
@@ -8731,7 +8745,15 @@
         document.getElementById('gateMonthlyPrice').textContent = accountState.monthlyPrice;
         document.getElementById('gateAnnualPrice').textContent = accountState.annualPrice;
 
+        const trialBanner = document.getElementById('trialBanner');
         if (accountState.currentStudent && accountState.currentStudent.active && accountState.currentStudent.plan !== 'free') {
+          freeTrialMode = false;
+          if (trialBanner) trialBanner.classList.add('hidden');
+          entryGate.classList.add('hidden');
+          return;
+        }
+        if (freeTrialMode) {
+          if (trialBanner) trialBanner.classList.remove('hidden');
           entryGate.classList.add('hidden');
           return;
         }
@@ -9051,6 +9073,27 @@
       document.getElementById('btnSubMonthly').addEventListener('click', () => subscribeStudent('monthly'));
       document.getElementById('btnSubAnnual').addEventListener('click', () => subscribeStudent('annual'));
 
+
+      const btnFreeTrial = document.getElementById('btnFreeTrialPreview');
+      if (btnFreeTrial) {
+        btnFreeTrial.addEventListener('click', () => {
+          freeTrialMode = true;
+          refreshGate();
+          showToast('تم فتح وضع التجربة المجانية: يمكنك تصفح الكتب وتجربة الدرس الأول!');
+        });
+      }
+      const btnTrialSub = document.getElementById('btnTrialSubscribe');
+      if (btnTrialSub) {
+        btnTrialSub.addEventListener('click', () => {
+          freeTrialMode = false;
+          const tb = document.getElementById('trialBanner');
+          if (tb) tb.classList.add('hidden');
+          refreshGate();
+        });
+      }
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
 
       window.addEventListener('resize', () => {
         if (modalEngine) modalEngine.resize();
