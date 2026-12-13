@@ -314,6 +314,51 @@
         </div>
       </div>
 
+      <!-- World-Class Student Hub: XP, Focus Timer, Bookmarks, Certificate & Viral Share -->
+      <div id="worldClassHub" class="mb-6 rounded-2xl bg-gradient-to-l from-slate-900 via-slate-800 to-emerald-950 text-white p-4 border border-emerald-500/30 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-xl shrink-0">🏆</div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="wcRankTitle" class="text-sm font-extrabold text-white">طالب طموح</span>
+                <span id="wcXpBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[11px] font-black">0 XP</span>
+                <span id="wcStreakBadge" class="px-2 py-0.5 rounded-full bg-orange-500/25 border border-orange-400/40 text-orange-200 text-[11px] font-black">🔥 1 يوم</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-0.5">أكمل الدروس واحفظ كتبك للامتحان لترتفع رتبتك وتفتح شهادة التفوق!</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnFocusTimer" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold flex items-center gap-1.5 transition">
+              <span>⏱️</span>
+              <span id="focusTimerDisplay" dir="ltr">25:00</span>
+              <span id="focusTimerLabel" class="text-emerald-300">ابدأ التركيز</span>
+            </button>
+
+            <button id="btnFilterBookmarks" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold flex items-center gap-1.5 transition">
+              <span>📌</span>
+              <span>حقيبتي (<span id="savedCountBadge">0</span>)</span>
+            </button>
+
+            <button id="btnOpenCert" type="button" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1.5 transition">
+              <span>📜</span>
+              <span>شهادتي</span>
+            </button>
+
+            <button id="btnQuickChallenge" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+              <span>🃏</span>
+              <span>تحدي سريع</span>
+            </button>
+
+            <button id="btnViralShare" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+              <span>🚀</span>
+              <span>شارك المكتبة</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Books Grid -->
       <div id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       <div id="emptyState" class="hidden text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
@@ -558,6 +603,11 @@
               <i data-lucide="file-text" class="w-4 h-4 text-emerald-600"></i>
               <span>ملخص الدرس والمفاهيم الأساسية</span>
             </h4>
+            <div class="flex items-center justify-end gap-1.5 mb-2">
+              <span class="text-[11px] text-slate-400 font-bold">حجم الخط:</span>
+              <button id="btnFontMinus" type="button" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200">A-</button>
+              <button id="btnFontPlus" type="button" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200">A+</button>
+            </div>
             <p id="lessonSummary" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
             <div id="lessonFormulaBox" class="hidden bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 rounded-xl p-3 text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-300"></div>
           </div>
@@ -593,6 +643,49 @@
       <input id="ownerPinInput" type="password" placeholder="الرمز السري..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-center font-bold" dir="ltr" />
       <p id="ownerPinErr" class="hidden text-xs text-rose-600 font-bold text-center">الرمز السري غير صحيح</p>
       <button id="btnVerifyOwnerPin" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition">فتح المكتب الرئيسي</button>
+    </div>
+  </div>
+
+  <!-- Quick Random Quiz Challenge Modal -->
+  <div id="challengeModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-black">🃏 تحدي الأسئلة السريع (+25 XP)</span>
+        <button id="btnCloseChallenge" type="button" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
+      </div>
+      <div id="chBookLabel" class="text-xs font-bold text-emerald-600 dark:text-emerald-400"></div>
+      <h3 id="chQuestion" class="text-base font-extrabold text-slate-900 dark:text-white leading-snug"></h3>
+      <div id="chOptions" class="space-y-2"></div>
+      <div id="chFeedback" class="hidden p-3 rounded-xl text-xs font-extrabold"></div>
+      <button id="btnNextChallenge" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">سؤال جديد ↻</button>
+    </div>
+  </div>
+
+  <!-- Student Excellence Certificate Modal -->
+  <div id="certModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-gradient-to-b from-slate-900 to-emerald-950 text-white border-2 border-amber-400/70 p-6 shadow-2xl text-center space-y-4 relative">
+      <button id="btnCloseCert" type="button" class="absolute top-4 left-4 text-slate-300 hover:text-white text-sm font-bold">✕</button>
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-3xl">🏅</div>
+      <div class="text-xs font-bold text-amber-300 tracking-wide">شهادة تفوق وإنجاز رقمية</div>
+      <h3 class="text-xl font-black text-white">المكتبة التفاعلية للمنهج اليمني</h3>
+      <p class="text-xs text-slate-200 leading-relaxed">تُمنح هذه الشهادة للطالب المتميز:</p>
+      <div id="certStudentName" class="text-lg font-black text-emerald-300 py-2 px-4 rounded-xl bg-white/10 border border-white/15">طالب المنهج اليمني</div>
+      <div class="grid grid-cols-3 gap-2 text-xs pt-1">
+        <div class="p-2.5 rounded-xl bg-white/10">
+          <div class="text-slate-300 text-[10px]">الدروس المكتملة</div>
+          <div id="certLessons" class="text-base font-black text-white mt-0.5">0</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-white/10">
+          <div class="text-slate-300 text-[10px]">نقاط التفوق</div>
+          <div id="certXp" class="text-base font-black text-amber-300 mt-0.5">0 XP</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-white/10">
+          <div class="text-slate-300 text-[10px]">الرتبة</div>
+          <div id="certRank" class="text-xs font-black text-emerald-300 mt-1">طالب طموح</div>
+        </div>
+      </div>
+      <div class="text-[11px] text-emerald-200/80 pt-1">إعداد وتطوير: علي ناصر الشامي</div>
+      <button id="btnShareCertWa" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">🚀 شارك إنجازي عبر واتساب</button>
     </div>
   </div>
 
@@ -8339,6 +8432,7 @@
       return BOOKS.filter(b => {
         if (b.grade !== state.grade) return false;
         if (state.track !== 'all' && b.track !== state.track) return false;
+        if (window.wcOnlyBookmarks && !(window.wcBookmarks || []).includes(b.id)) return false;
         if (state.only3D && !b.isScientific) return false;
         if (q) {
           const inTitle = b.title.toLowerCase().includes(q) || b.parts.toLowerCase().includes(q);
@@ -8395,10 +8489,15 @@
               <h3 class="text-base font-extrabold text-slate-900 dark:text-white mt-3 leading-snug">${b.title}</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${b.parts} • ${b.units.length} وحدات • ${lessonsCount} دروس تفاعلية</p>
             </div>
-            <button type="button" data-open-book="${b.id}" class="open-book-btn w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
-              <i data-lucide="book-open" class="w-4 h-4"></i>
-              <span>فتح الكتاب والمجسمات</span>
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" data-open-book="${b.id}" class="open-book-btn flex-1 py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                <span>فتح الكتاب والمجسمات</span>
+              </button>
+              <button type="button" data-bm-book="${b.id}" title="حفظ في حقيبتي" class="bm-book-btn px-3 py-2.5 rounded-xl border ${(window.wcBookmarks || []).includes(b.id) ? 'bg-amber-100 border-amber-400 text-amber-700 dark:bg-amber-900/50 dark:border-amber-600 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'} text-xs font-black transition">
+                ${(window.wcBookmarks || []).includes(b.id) ? '★' : '☆'}
+              </button>
+            </div>
           </article>
         `;
       }).join('');
@@ -8406,6 +8505,12 @@
       grid.querySelectorAll('.open-book-btn').forEach(btn => {
         btn.addEventListener('click', () => openBookModal(btn.dataset.openBook));
       });
+      grid.querySelectorAll('.bm-book-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (typeof toggleBookBookmark === 'function') toggleBookBookmark(btn.dataset.bmBook);
+        });
+      });
+      if (typeof updateWorldClassStats === 'function') updateWorldClassStats();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -9481,6 +9586,224 @@
         document.getElementById('ownerDirectBar').classList.remove('hidden');
         window.startOwnerLiveSync();
       }
+
+
+      // --- World-Class Student Features: XP, Bookmarks, Pomodoro Timer, Certificate & Viral Share ---
+      window.wcBookmarks = [];
+      try {
+        window.wcBookmarks = JSON.parse(localStorage.getItem('yemen_lib_bookmarks') || '[]');
+      } catch (e) { window.wcBookmarks = []; }
+      window.wcOnlyBookmarks = false;
+      let wcBonusXp = Number(localStorage.getItem('yemen_lib_bonus_xp') || '0');
+
+      function getRankInfo(xp) {
+        if (xp >= 500) return 'عبقري المنهج اليمني 👑';
+        if (xp >= 250) return 'بطل الأوائل 🔥';
+        if (xp >= 100) return 'طالب متميز ⭐';
+        return 'طالب طموح ✨';
+      }
+
+      window.updateWorldClassStats = function() {
+        const completed = state.completedLessons.length;
+        const bmCount = (window.wcBookmarks || []).length;
+        const xp = completed * 50 + bmCount * 10 + wcBonusXp;
+        const rank = getRankInfo(xp);
+        const rEl = document.getElementById('wcRankTitle');
+        const xEl = document.getElementById('wcXpBadge');
+        const sEl = document.getElementById('savedCountBadge');
+        if (rEl) rEl.textContent = rank;
+        if (xEl) xEl.textContent = xp + ' XP';
+        if (sEl) sEl.textContent = bmCount;
+      };
+
+      window.toggleBookBookmark = function(bookId) {
+        const idx = window.wcBookmarks.indexOf(bookId);
+        if (idx >= 0) {
+          window.wcBookmarks.splice(idx, 1);
+          showToast('تمت إزالة الكتاب من حقيبتك');
+        } else {
+          window.wcBookmarks.push(bookId);
+          showToast('تم حفظ الكتاب في حقيبتي (+10 XP)');
+        }
+        try { localStorage.setItem('yemen_lib_bookmarks', JSON.stringify(window.wcBookmarks)); } catch (e) {}
+        renderBooks();
+  
+      // --- Daily Streak, Font Size Controls & Quick Challenge ---
+      (function initStreak() {
+        try {
+          const today = new Date().toISOString().slice(0, 10);
+          const lastDay = localStorage.getItem('yemen_lib_last_day');
+          let streak = Number(localStorage.getItem('yemen_lib_streak') || '0');
+          if (!lastDay) {
+            streak = 1;
+          } else if (lastDay !== today) {
+            const diff = Math.round((new Date(today) - new Date(lastDay)) / 86400000);
+            streak = diff === 1 ? streak + 1 : 1;
+          }
+          localStorage.setItem('yemen_lib_last_day', today);
+          localStorage.setItem('yemen_lib_streak', String(streak));
+          const sb = document.getElementById('wcStreakBadge');
+          if (sb) sb.textContent = '🔥 ' + streak + (streak === 1 ? ' يوم' : ' أيام');
+        } catch (e) {}
+      })();
+
+      let summaryFontPx = 14;
+      const sumEl = document.getElementById('lessonSummary');
+      const btnFP = document.getElementById('btnFontPlus');
+      const btnFM = document.getElementById('btnFontMinus');
+      if (btnFP && btnFM && sumEl) {
+        btnFP.addEventListener('click', () => {
+          summaryFontPx = Math.min(22, summaryFontPx + 2);
+          sumEl.style.fontSize = summaryFontPx + 'px';
+        });
+        btnFM.addEventListener('click', () => {
+          summaryFontPx = Math.max(12, summaryFontPx - 2);
+          sumEl.style.fontSize = summaryFontPx + 'px';
+        });
+      }
+
+      const btnCh = document.getElementById('btnQuickChallenge');
+      const chModal = document.getElementById('challengeModal');
+      function loadRandomChallenge() {
+        const pool = [];
+        BOOKS.filter(b => b.grade === state.grade).forEach(b => {
+          b.units.forEach(u => u.lessons.forEach(l => {
+            if (l.quiz && l.quiz.options && l.quiz.options.length) {
+              pool.push({ book: b.title, q: l.quiz.q, options: l.quiz.options, ans: l.quiz.ans });
+            }
+          }));
+        });
+        const list = pool.length ? pool : [{ book: 'المنهج اليمني', q: 'ما وحدة قياس القوة في النظام الدولي؟', options: ['نيوتن', 'جول', 'واط'], ans: 0 }];
+        const item = list[Math.floor(Math.random() * list.length)];
+        document.getElementById('chBookLabel').textContent = '📚 ' + item.book;
+        document.getElementById('chQuestion').textContent = item.q;
+        const fb = document.getElementById('chFeedback');
+        fb.classList.add('hidden');
+        const optsWrap = document.getElementById('chOptions');
+        optsWrap.innerHTML = item.options.map((op, i) => `
+          <button type="button" data-ch-idx="${i}" class="w-full text-right px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-indigo-500 text-xs font-bold text-slate-800 dark:text-slate-100 transition">${op}</button>
+        `).join('');
+        optsWrap.querySelectorAll('[data-ch-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.chIdx);
+            optsWrap.querySelectorAll('button').forEach(b => b.disabled = true);
+            fb.classList.remove('hidden');
+            if (idx === item.ans) {
+              btn.className = 'w-full text-right px-3.5 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-xs font-extrabold text-emerald-700 dark:text-emerald-300';
+              fb.className = 'p-3 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800';
+              fb.textContent = '✓ إجابة صحيحة! حصلت على +25 XP 🎉';
+              wcBonusXp += 25;
+              try { localStorage.setItem('yemen_lib_bonus_xp', String(wcBonusXp)); } catch (e) {}
+              updateWorldClassStats();
+            } else {
+              btn.className = 'w-full text-right px-3.5 py-2.5 rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-xs font-extrabold text-rose-700 dark:text-rose-300';
+              fb.className = 'p-3 rounded-xl text-xs font-extrabold bg-rose-100 text-rose-800';
+              fb.textContent = '✗ الإجابة الصحيحة: ' + item.options[item.ans];
+            }
+          });
+        });
+      }
+      if (btnCh && chModal) {
+        btnCh.addEventListener('click', () => {
+          loadRandomChallenge();
+          chModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseChallenge').addEventListener('click', () => chModal.classList.add('hidden'));
+        document.getElementById('btnNextChallenge').addEventListener('click', loadRandomChallenge);
+      }
+
+      updateWorldClassStats();
+      };
+
+      const btnFilterBm = document.getElementById('btnFilterBookmarks');
+      if (btnFilterBm) {
+        btnFilterBm.addEventListener('click', () => {
+          window.wcOnlyBookmarks = !window.wcOnlyBookmarks;
+          btnFilterBm.className = window.wcOnlyBookmarks
+            ? 'px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black flex items-center gap-1.5 transition'
+            : 'px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold flex items-center gap-1.5 transition';
+          renderBooks();
+        });
+      }
+
+      // Focus Pomodoro Timer (25 min)
+      let focusSeconds = 25 * 60;
+      let focusInterval = null;
+      const btnFocus = document.getElementById('btnFocusTimer');
+      const dispFocus = document.getElementById('focusTimerDisplay');
+      const lblFocus = document.getElementById('focusTimerLabel');
+      function renderFocusDisplay() {
+        const m = String(Math.floor(focusSeconds / 60)).padStart(2, '0');
+        const s = String(focusSeconds % 60).padStart(2, '0');
+        if (dispFocus) dispFocus.textContent = m + ':' + s;
+      }
+      if (btnFocus) {
+        btnFocus.addEventListener('click', () => {
+          if (focusInterval) {
+            clearInterval(focusInterval);
+            focusInterval = null;
+            if (lblFocus) lblFocus.textContent = 'متابعة';
+            showToast('تم إيقاف مؤقت التركيز مؤقتاً');
+          } else {
+            if (lblFocus) lblFocus.textContent = 'جارٍ التركيز...';
+            showToast('بدأت جلسة تركيز 25 دقيقة — بالتوفيق!');
+            focusInterval = setInterval(() => {
+              focusSeconds--;
+              renderFocusDisplay();
+              if (focusSeconds <= 0) {
+                clearInterval(focusInterval);
+                focusInterval = null;
+                focusSeconds = 25 * 60;
+                renderFocusDisplay();
+                if (lblFocus) lblFocus.textContent = 'ابدأ التركيز';
+                wcBonusXp += 100;
+                try { localStorage.setItem('yemen_lib_bonus_xp', String(wcBonusXp)); } catch (e) {}
+                updateWorldClassStats();
+                showToast('أحسنت! أنهيت جلسة التركيز وحصلت على +100 XP 🎉');
+              }
+            }, 1000);
+          }
+        });
+      }
+
+      // Certificate Modal
+      const btnCert = document.getElementById('btnOpenCert');
+      const certModal = document.getElementById('certModal');
+      if (btnCert && certModal) {
+        btnCert.addEventListener('click', () => {
+          const completed = state.completedLessons.length;
+          const xp = completed * 50 + (window.wcBookmarks || []).length * 10 + wcBonusXp;
+          document.getElementById('certStudentName').textContent = (accountState.currentStudent && accountState.currentStudent.name) ? accountState.currentStudent.name : 'طالب المنهج اليمني المتميز';
+          document.getElementById('certLessons').textContent = completed;
+          document.getElementById('certXp').textContent = xp + ' XP';
+          document.getElementById('certRank').textContent = getRankInfo(xp);
+          certModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseCert').addEventListener('click', () => certModal.classList.add('hidden'));
+        document.getElementById('btnShareCertWa').addEventListener('click', () => {
+          const completed = state.completedLessons.length;
+          const xp = completed * 50 + (window.wcBookmarks || []).length * 10 + wcBonusXp;
+          const liveUrl = window.location.href.split('?')[0];
+          const txt = encodeURIComponent(`🏆 حصلت على ${xp} XP وأكملت ${completed} درساً في المكتبة التفاعلية للمنهج اليمني!\nجرّب أول درس ومجسم 3D مجاناً الآن:\n${liveUrl}`);
+          window.open('https://wa.me/?text=' + txt, '_blank');
+        });
+      }
+
+      // Viral Share Library Button
+      const btnViral = document.getElementById('btnViralShare');
+      if (btnViral) {
+        btnViral.addEventListener('click', () => {
+          const liveUrl = window.location.href.split('?')[0];
+          const msg = `📚 المكتبة التفاعلية للمنهج اليمني (الصف 9 إلى 3 ثانوي - علمي وأدبي)\n48 كتاباً وزارياً + 349 مجسماً ثلاثي الأبعاد + اختبارات فورية!\nجرّب أول درس مجاناً الآن:\n${liveUrl}`;
+          if (navigator.share) {
+            navigator.share({ title: 'المكتبة التفاعلية للمنهج اليمني', text: msg, url: liveUrl }).catch(() => {});
+          } else {
+            window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+          }
+        });
+      }
+
+      updateWorldClassStats();
 
       window.addEventListener('resize', () => {
         if (modalEngine) modalEngine.resize();
