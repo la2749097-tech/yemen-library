@@ -166,6 +166,21 @@
     </div>
   </div>
 
+  <!-- Owner-Only Direct Switcher Bar (Hidden from Students) -->
+  <div id="ownerDirectBar" class="hidden bg-slate-950 text-white border-b border-emerald-500/30 px-3 sm:px-6 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <span class="text-slate-200 font-bold">مسار التوجيه المباشر: طلبات واشتراكات الطلاب تصل إلى المكتب الرئيسي</span>
+        <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-extrabold">وارد الطلبات: <span id="ownerPendingBadge">0</span></span>
+      </div>
+      <div class="inline-flex items-center p-1 rounded-xl bg-slate-900 border border-slate-700/80 gap-1">
+        <button id="btnModeStudent" type="button" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-extrabold transition">🎓 واجهة الطالب</button>
+        <button id="btnModeOwner" type="button" class="px-3 py-1 rounded-lg text-slate-300 hover:text-white font-extrabold transition">🏛️ المكتب الرئيسي</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Top Navigation -->
   <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
@@ -237,7 +252,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
     <!-- Library View -->
     <section id="libraryView">
       <!-- Inspiring Study Hero Banner -->
@@ -354,6 +369,70 @@
       </div>
     </section>
 
+
+    <!-- Embedded Owner Main Console (Owner Only) -->
+    <section id="ownerConsoleView" class="hidden space-y-5">
+      <div class="rounded-3xl bg-gradient-to-l from-slate-900 via-emerald-950 to-slate-900 text-white p-5 border border-emerald-500/30 shadow-xl flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[11px] font-bold text-emerald-300 mb-1">🏛️ المكتب الرئيسي المدمج • علي ناصر الشامي</div>
+          <h2 class="text-lg sm:text-xl font-extrabold">إدارة الطلاب والاشتراكات المباشرة</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnOwnerBackStudent" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">🎓 العودة لواجهة الطالب</button>
+          <button id="btnOwnerLockEmbedded" type="button" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition">🔒 قفل المكتب</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs text-slate-500 dark:text-slate-400 font-bold">المشتركون النشطون</div>
+          <div id="owStatActive" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs text-slate-500 dark:text-slate-400 font-bold">إجمالي الإيرادات (ر.ي)</div>
+          <div id="owStatRev" class="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs text-slate-500 dark:text-slate-400 font-bold">الطلبات الواردة</div>
+          <div id="owStatReq" class="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">📩 الطلبات الواردة من الطلاب</h3>
+        <div id="ownerRequestsList" class="space-y-2 text-xs"></div>
+      </div>
+
+      <form id="ownerAddForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">➕ إضافة / تفعيل طالب يدوياً</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <input id="owAddName" type="text" required placeholder="اسم الطالب" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+          <input id="owAddEmail" type="email" required placeholder="البريد الإلكتروني (Gmail)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" dir="ltr" />
+          <select id="owAddPlan" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+            <option value="monthly">شهري (300 ر.ي)</option>
+            <option value="annual">سنوي (1000 ر.ي)</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">تفعيل وإصدار كود</button>
+        </div>
+      </form>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm overflow-x-auto">
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-3">👥 جدول الطلاب المسجلين</h3>
+        <table class="w-full text-right text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+              <th class="py-2 px-2">الطالب</th>
+              <th class="py-2 px-2">البريد</th>
+              <th class="py-2 px-2">الخطة</th>
+              <th class="py-2 px-2">الكود</th>
+              <th class="py-2 px-2">الحالة</th>
+              <th class="py-2 px-2">تحكم</th>
+            </tr>
+          </thead>
+          <tbody id="ownerStudentsBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <!-- Student Google Sign-In & Subscription Modal -->
@@ -503,6 +582,46 @@
   </footer>
 
   <!-- Toast Notification -->
+  <!-- Owner PIN Verification Modal -->
+  <div id="ownerPinModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">🔐 دخول المكتب الرئيسي</h3>
+        <button id="btnClosePinModal" type="button" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">أدخل الرمز السري للمالك للوصول إلى إدارة الطلاب والاشتراكات:</p>
+      <input id="ownerPinInput" type="password" placeholder="الرمز السري..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-center font-bold" dir="ltr" />
+      <p id="ownerPinErr" class="hidden text-xs text-rose-600 font-bold text-center">الرمز السري غير صحيح</p>
+      <button id="btnVerifyOwnerPin" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition">فتح المكتب الرئيسي</button>
+    </div>
+  </div>
+
+  <!-- Sleek Mobile Bottom Navigation Bar -->
+  <nav id="mobileBottomNav" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-2 py-1.5">
+    <div class="max-w-3xl mx-auto grid grid-cols-5 gap-1">
+      <button id="bnavLibrary" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold transition">
+        <i data-lucide="home" class="w-4 h-4 mb-0.5"></i>
+        <span>المكتبة</span>
+      </button>
+      <button id="bnavGrades" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-bold transition">
+        <i data-lucide="layers" class="w-4 h-4 mb-0.5"></i>
+        <span>الصفوف</span>
+      </button>
+      <button id="bnavLab" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-bold transition">
+        <i data-lucide="box" class="w-4 h-4 mb-0.5"></i>
+        <span>مختبر 3D</span>
+      </button>
+      <button id="bnavSub" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-bold transition">
+        <i data-lucide="sparkles" class="w-4 h-4 mb-0.5"></i>
+        <span>الاشتراك</span>
+      </button>
+      <button id="bnavAccount" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-bold transition">
+        <i data-lucide="user" class="w-4 h-4 mb-0.5"></i>
+        <span>حسابي</span>
+      </button>
+    </div>
+  </nav>
+
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg"></div>
 
   <script>
@@ -8629,6 +8748,12 @@
           btnUp.classList.add('hidden');
         }
       }
+      const ownerBar = document.getElementById('ownerDirectBar');
+      if (ownerBar) {
+        const isOw = !!(accountState.currentStudent && (accountState.currentStudent.isOwner || (accountState.currentStudent.email || '').toLowerCase() === 'la2749097@gmail.com'));
+        ownerBar.classList.toggle('hidden', !isOw);
+        if (isOw && typeof startOwnerLiveSync === 'function') startOwnerLiveSync();
+      }
     }
 
     function openAuthModal() {
@@ -9093,6 +9218,268 @@
       }
       if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+
+      // --- Bottom Navigation Bar Wiring ---
+      function setBottomNavActive(activeId) {
+        ['bnavLibrary', 'bnavGrades', 'bnavLab', 'bnavSub', 'bnavAccount'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (id === activeId) {
+            el.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold transition';
+          } else {
+            el.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-bold transition';
+          }
+        });
+      }
+
+      document.getElementById('bnavLibrary').addEventListener('click', () => {
+        if (typeof switchToStudentView === 'function') switchToStudentView();
+        document.getElementById('btnViewLibrary').click();
+        setBottomNavActive('bnavLibrary');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('bnavGrades').addEventListener('click', () => {
+        if (typeof switchToStudentView === 'function') switchToStudentView();
+        document.getElementById('btnViewLibrary').click();
+        setBottomNavActive('bnavGrades');
+        const gt = document.getElementById('gradeTabs');
+        if (gt) gt.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      document.getElementById('bnavLab').addEventListener('click', () => {
+        if (typeof switchToStudentView === 'function') switchToStudentView();
+        document.getElementById('btnViewLab').click();
+        setBottomNavActive('bnavLab');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('bnavSub').addEventListener('click', () => {
+        openAuthModal();
+      });
+      document.getElementById('bnavAccount').addEventListener('click', () => {
+        openAuthModal();
+      });
+
+      // --- Embedded Owner Main Console (Only for la2749097@gmail.com + PIN) ---
+      const OWNER_EMAIL_CHECK = 'la2749097@gmail.com';
+      const OWNER_PIN_CODE = 'A@000555305';
+      let ownerPinUnlocked = false;
+      let ownerSyncStarted = false;
+      let owStudents = [];
+      let owRequests = [];
+
+      function isOwnerSignedIn() {
+        return !!(accountState.currentStudent && (accountState.currentStudent.isOwner || (accountState.currentStudent.email || '').toLowerCase() === OWNER_EMAIL_CHECK));
+      }
+
+      window.switchToStudentView = function() {
+        const owView = document.getElementById('ownerConsoleView');
+        if (owView) owView.classList.add('hidden');
+        document.getElementById('libraryView').classList.remove('hidden');
+        document.getElementById('labView').classList.add('hidden');
+        const bS = document.getElementById('btnModeStudent');
+        const bO = document.getElementById('btnModeOwner');
+        if (bS && bO) {
+          bS.className = 'px-3 py-1 rounded-lg bg-emerald-600 text-white font-extrabold transition';
+          bO.className = 'px-3 py-1 rounded-lg text-slate-300 hover:text-white font-extrabold transition';
+        }
+      };
+
+      function openOwnerConsoleView() {
+        if (!isOwnerSignedIn()) return;
+        if (!ownerPinUnlocked) {
+          document.getElementById('ownerPinErr').classList.add('hidden');
+          document.getElementById('ownerPinInput').value = '';
+          document.getElementById('ownerPinModal').classList.remove('hidden');
+          return;
+        }
+        document.getElementById('libraryView').classList.add('hidden');
+        document.getElementById('labView').classList.add('hidden');
+        document.getElementById('ownerConsoleView').classList.remove('hidden');
+        const bS = document.getElementById('btnModeStudent');
+        const bO = document.getElementById('btnModeOwner');
+        if (bS && bO) {
+          bO.className = 'px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold transition';
+          bS.className = 'px-3 py-1 rounded-lg text-slate-300 hover:text-white font-extrabold transition';
+        }
+        if (typeof startOwnerLiveSync === 'function') startOwnerLiveSync();
+        renderOwnerConsole();
+      }
+
+      function renderOwnerConsole() {
+        if (!isOwnerSignedIn()) return;
+        const pendingCount = owRequests.filter(r => !r.approved).length;
+        const badge = document.getElementById('ownerPendingBadge');
+        if (badge) badge.textContent = pendingCount;
+
+        const activeStudents = owStudents.filter(s => s.active);
+        const totalRev = activeStudents.reduce((acc, s) => acc + (s.plan === 'annual' ? 1000 : 300 * (s.monthsPaid || 1)), 0);
+        const sA = document.getElementById('owStatActive');
+        const sR = document.getElementById('owStatRev');
+        const sQ = document.getElementById('owStatReq');
+        if (sA) sA.textContent = activeStudents.length;
+        if (sR) sR.textContent = totalRev;
+        if (sQ) sQ.textContent = pendingCount;
+
+        const reqWrap = document.getElementById('ownerRequestsList');
+        if (reqWrap) {
+          if (!owRequests.length) {
+            reqWrap.innerHTML = '<div class="text-slate-400 py-2">لا توجد طلبات واردة حالياً.</div>';
+          } else {
+            reqWrap.innerHTML = owRequests.map((r, i) => `
+              <div class="p-3 rounded-xl border ${r.approved ? 'border-emerald-200 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-amber-200 bg-amber-50/50 dark:bg-amber-950/20'} flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-slate-900 dark:text-white">${r.name || '-'} <span class="text-slate-500 font-normal">(${r.email || '-'})</span></div>
+                  <div class="text-[11px] text-slate-600 dark:text-slate-300">الخطة: <b>${r.plan === 'annual' ? 'سنوي (1000)' : 'شهري (300)'}</b> • الكود: <b dir="ltr">${r.code}</b></div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${r.approved ? '<span class="text-emerald-600 font-extrabold px-2">تم الاعتماد</span>' : `<button type="button" data-ow-app="${i}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">اعتماد وتفعيل</button>`}
+                  <button type="button" data-ow-del="${i}" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold">حذف</button>
+                </div>
+              </div>
+            `).join('');
+
+            reqWrap.querySelectorAll('[data-ow-app]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const r = owRequests[Number(btn.dataset.owApp)];
+                if (!r || !fbDb) return;
+                fbDb.collection('subscription_requests').doc(r.code).set({ approved: true }, { merge: true });
+                fbDb.collection('students').doc((r.email || '').toLowerCase()).set({
+                  name: r.name,
+                  email: (r.email || '').toLowerCase(),
+                  plan: r.plan || 'monthly',
+                  monthsPaid: r.plan === 'annual' ? 12 : 1,
+                  code: r.code,
+                  active: true,
+                  updatedAt: new Date().toISOString()
+                }, { merge: true });
+                showToast('تم اعتماد وتفعيل اشتراك ' + (r.name || 'الطالب'));
+              });
+            });
+
+            reqWrap.querySelectorAll('[data-ow-del]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const r = owRequests[Number(btn.dataset.owDel)];
+                if (!r || !fbDb) return;
+                fbDb.collection('subscription_requests').doc(r.code).delete();
+                showToast('تم حذف الطلب');
+              });
+            });
+          }
+        }
+
+        const tbody = document.getElementById('ownerStudentsBody');
+        if (tbody) {
+          tbody.innerHTML = owStudents.map((s, idx) => `
+            <tr>
+              <td class="py-2.5 px-2 font-bold">${s.name || '-'}</td>
+              <td class="py-2.5 px-2 text-slate-500" dir="ltr">${s.email || '-'}</td>
+              <td class="py-2.5 px-2">${s.plan === 'annual' ? 'سنوي' : s.plan === 'monthly' ? 'شهري' : 'مجاني'}</td>
+              <td class="py-2.5 px-2 font-mono" dir="ltr">${s.code || '-'}</td>
+              <td class="py-2.5 px-2">${s.active ? '<span class="text-emerald-600 font-extrabold">نشط</span>' : '<span class="text-amber-600 font-bold">موقوف</span>'}</td>
+              <td class="py-2.5 px-2 flex flex-wrap gap-1">
+                <button type="button" data-ow-tog="${idx}" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 font-bold">${s.active ? 'إيقاف' : 'تفعيل'}</button>
+                <button type="button" data-ow-mon="${idx}" class="px-2 py-1 rounded bg-blue-50 text-blue-700 font-bold">شهري</button>
+                <button type="button" data-ow-ann="${idx}" class="px-2 py-1 rounded bg-amber-50 text-amber-700 font-bold">سنوي</button>
+              </td>
+            </tr>
+          `).join('');
+
+          const syncSt = (st) => {
+            if (!fbDb || !st.email) return;
+            fbDb.collection('students').doc(st.email.toLowerCase()).set(st, { merge: true });
+            if (st.code && st.code !== '-') {
+              fbDb.collection('subscription_requests').doc(st.code).set({
+                name: st.name,
+                email: st.email.toLowerCase(),
+                plan: st.plan,
+                code: st.code,
+                approved: !!st.active
+              }, { merge: true });
+            }
+          };
+
+          tbody.querySelectorAll('[data-ow-tog]').forEach(b => b.addEventListener('click', () => {
+            const st = owStudents[Number(b.dataset.owTog)];
+            st.active = !st.active;
+            syncSt(st);
+          }));
+          tbody.querySelectorAll('[data-ow-mon]').forEach(b => b.addEventListener('click', () => {
+            const st = owStudents[Number(b.dataset.owMon)];
+            st.plan = 'monthly'; st.monthsPaid = 1; st.active = true;
+            if (!st.code || st.code === '-') st.code = 'YM-' + Math.floor(1000 + Math.random() * 9000);
+            syncSt(st);
+          }));
+          tbody.querySelectorAll('[data-ow-ann]').forEach(b => b.addEventListener('click', () => {
+            const st = owStudents[Number(b.dataset.owAnn)];
+            st.plan = 'annual'; st.monthsPaid = 12; st.active = true;
+            if (!st.code || st.code === '-') st.code = 'YM-' + Math.floor(1000 + Math.random() * 9000);
+            syncSt(st);
+          }));
+        }
+      }
+
+      window.startOwnerLiveSync = function() {
+        if (ownerSyncStarted || !fbDb || !isOwnerSignedIn()) return;
+        ownerSyncStarted = true;
+        try {
+          fbDb.collection('subscription_requests').onSnapshot(snap => {
+            owRequests = snap.docs.map(d => d.data());
+            renderOwnerConsole();
+          });
+          fbDb.collection('students').onSnapshot(snap => {
+            owStudents = snap.docs.map(d => d.data()).filter(s => !/^student\d+@gmail\.com$/i.test(s.email || ''));
+            renderOwnerConsole();
+          });
+        } catch (e) {}
+      };
+
+      document.getElementById('btnModeStudent').addEventListener('click', window.switchToStudentView);
+      document.getElementById('btnOwnerBackStudent').addEventListener('click', window.switchToStudentView);
+      document.getElementById('btnModeOwner').addEventListener('click', openOwnerConsoleView);
+      document.getElementById('btnClosePinModal').addEventListener('click', () => {
+        document.getElementById('ownerPinModal').classList.add('hidden');
+      });
+      document.getElementById('btnVerifyOwnerPin').addEventListener('click', () => {
+        const val = document.getElementById('ownerPinInput').value.trim();
+        if (val !== OWNER_PIN_CODE) {
+          document.getElementById('ownerPinErr').classList.remove('hidden');
+          return;
+        }
+        ownerPinUnlocked = true;
+        document.getElementById('ownerPinModal').classList.add('hidden');
+        openOwnerConsoleView();
+      });
+      document.getElementById('btnOwnerLockEmbedded').addEventListener('click', () => {
+        ownerPinUnlocked = false;
+        window.switchToStudentView();
+        showToast('تم قفل المكتب الرئيسي');
+      });
+      document.getElementById('ownerAddForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!fbDb || !isOwnerSignedIn()) return;
+        const name = document.getElementById('owAddName').value.trim();
+        const email = document.getElementById('owAddEmail').value.trim().toLowerCase();
+        const plan = document.getElementById('owAddPlan').value;
+        if (!name || !email) return;
+        const code = 'YM-' + Math.floor(1000 + Math.random() * 9000);
+        const newSt = {
+          name, email, plan,
+          monthsPaid: plan === 'annual' ? 12 : 1,
+          code, active: true,
+          updatedAt: new Date().toISOString()
+        };
+        fbDb.collection('students').doc(email).set(newSt, { merge: true });
+        fbDb.collection('subscription_requests').doc(code).set({
+          name, email, plan, code, approved: true, createdAt: new Date().toISOString()
+        }, { merge: true });
+        e.target.reset();
+        showToast('تم تفعيل الطالب وإصدار الكود: ' + code);
+      });
+
+      if (isOwnerSignedIn()) {
+        document.getElementById('ownerDirectBar').classList.remove('hidden');
+        window.startOwnerLiveSync();
       }
 
       window.addEventListener('resize', () => {
